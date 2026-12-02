@@ -1,0 +1,87 @@
+CLASSROOM VISION — UPDATE 8.0 SETUP
+====================================
+
+FILES
+-----
+main.dart       -> replace mobile/lib/main.dart
+receive_json.py -> put in the ClassroomVision project root
+
+1) START THE MAC RECEIVER
+-------------------------
+Open a VS Code terminal in the ClassroomVision project root:
+
+    python3 receive_json.py
+
+Keep this terminal running.
+
+2) FIND YOUR MAC WI-FI IP
+-------------------------
+In another terminal:
+
+    ipconfig getifaddr en0
+
+If that prints nothing, try:
+
+    ipconfig getifaddr en1
+
+Suppose it prints 192.168.1.25. In the app's "Mac receiver URL" field enter:
+
+    http://192.168.1.25:8765
+
+The iPhone and Mac must be on the same Wi-Fi network. Do not use a guest Wi-Fi
+network that isolates devices.
+
+3) IOS LOCAL NETWORK PERMISSION
+-------------------------------
+In mobile/ios/Runner/Info.plist, inside the top-level <dict>, add:
+
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>Classroom Vision sends assessment JSON reports to your Mac on the local network.</string>
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsLocalNetworking</key>
+        <true/>
+    </dict>
+
+When iOS asks, allow Local Network access for Classroom Vision.
+
+4) REPLACE THE APP FILE AND RUN ONCE
+------------------------------------
+Copy the supplied main.dart to mobile/lib/main.dart, then:
+
+    cd mobile
+    flutter pub get
+    flutter analyze
+    flutter run
+
+No new Flutter package is required by this update.
+
+5) EXPORT
+---------
+After video processing and answer review, use "Export JSON files to Mac".
+Files appear in the project-root exports/ folder:
+
+    exports/frames_manifest.json
+    exports/qr_scan_report.json
+    exports/graded_results.json
+    exports/scan_diagnostics.json
+
+The iPhone still temporarily stores the source video and extracted frames while
+processing. The receiver copies JSON reports to the Mac; it does not transfer
+the MP4 or JPEG frame folder.
+
+SECURITY / NETWORK NOTE
+-----------------------
+The receiver is intended only for a trusted private Wi-Fi network. Stop it with
+Ctrl+C when finished. Do not expose port 8765 to the public internet.
+
+PROCESSING NOTES
+----------------
+- Frames are extracted at up to 1600 px width and JPEG quality 90.
+- QR codes are scanned per frame; multiple codes returned by the scanner are
+  processed.
+- Repeated sightings are combined using majority voting per student/question.
+- Tied evidence is left unanswered for manual review.
+- A teacher review dialog appears before grading and allows answer correction.
+- This is not yet visual object tracking. Occlusion, blur, distance, lighting,
+  card angle and overlapping students still require real classroom validation.

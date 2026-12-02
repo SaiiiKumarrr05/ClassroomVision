@@ -1,0 +1,42 @@
+# macOS
+.DS_Store
+
+# Flutter / Dart
+.dart_tool/
+.packages
+.pub/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# IDE
+.idea/
+*.iml
+
+# Android
+android/.gradle/
+android/local.properties
+android/key.properties
+*.jks
+*.keystore
+
+# iOS
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/ephemeral/
+ios/Flutter/Generated.xcconfig
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Generated classroom data
+classroom_videos/
+*_frames/
+exports/
+*.mp4
+*.mov
+
+# Logs
+*.log
