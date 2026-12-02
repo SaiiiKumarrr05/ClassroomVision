@@ -1,4 +1,4 @@
-# Classroom Vision — Update 6
+# Classroom Vision
 
 ## What's new
 - Automatic grading when a scan is finished.
