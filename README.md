@@ -1,111 +1,192 @@
-# Classroom Vision
+<div align="center">
+
+# 👁️ Classroom Vision
+
+### Grade a whole classroom from one video.
 
 Video-based QR assessment and automated grading for teachers.
+Pan your phone across the room, and let the app read every student's answer.
 
-A teacher records one continuous video while panning across a classroom. Each student holds a unique QR placard (A, B, C or D) for their answer. The app extracts frames, decodes the QR codes, matches them to students and questions, grades the responses against the answer key, and exports the results.
+<br/>
 
-> **Status: working MVP, under active development.** The mobile app is the current focus. The backend, web dashboard and advanced computer vision are planned but not built yet. See [Current limitations](#current-limitations).
+![Flutter](https://img.shields.io/badge/Flutter-3157D5?style=for-the-badge&logo=flutter&logoColor=white)
+![Dart](https://img.shields.io/badge/Dart-0175C2?style=for-the-badge&logo=dart&logoColor=white)
+![Android](https://img.shields.io/badge/Android-16A477?style=for-the-badge&logo=android&logoColor=white)
+![iOS](https://img.shields.io/badge/iOS-17243B?style=for-the-badge&logo=apple&logoColor=white)
+![Status](https://img.shields.io/badge/Status-MVP%20in%20development-E9A23B?style=for-the-badge)
+
+<br/>
+
+[Features](#-features) ·
+[How it works](#-how-it-works) ·
+[Getting started](#-getting-started) ·
+[Limitations](#-current-limitations) ·
+[Roadmap](#-roadmap)
+
+</div>
 
 ---
 
-## Features
+## ✨ Overview
 
-**Classes and students**
-- Create classes and manage a roster of up to 50 students
-- Import students from CSV (`Name, Roll Number, Student ID`)
+Grading multiple-choice tests for a class of 40 to 50 students is slow. **Classroom Vision** turns it into a single sweep of the camera.
+
+Each student gets four unique QR placards, one each for **A, B, C and D**. For every question, students hold up the placard for their answer while the teacher records a continuous video. The app then extracts frames, decodes the QR codes, matches them to students and questions, resolves repeated sightings by majority vote, flags anything uncertain for review, and grades the class against the answer key.
+
+> [!IMPORTANT]
+> Classroom Vision is a **working MVP**. Detection accuracy with a full class of 50 students has not been established yet and needs real-classroom testing. See [Current limitations](#-current-limitations).
+
+---
+
+## 📱 Screenshots
+
+> Add your screenshots to a `docs/screenshots/` folder and update the paths below.
+
+<div align="center">
+
+| Dashboard | Video capture | Processing |
+| :---: | :---: | :---: |
+| `docs/screenshots/dashboard.png` | `docs/screenshots/capture.png` | `docs/screenshots/processing.png` |
+
+| Review | Results | PDF report |
+| :---: | :---: | :---: |
+| `docs/screenshots/review.png` | `docs/screenshots/results.png` | `docs/screenshots/report.png` |
+
+</div>
+
+---
+
+## 🚀 Features
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 🏫 Classes and students
+- Manage classes with up to **50 students**
+- Import rosters from **CSV**
 - Search, edit and remove students
 
-**QR placards**
-- Four unique placards per student (A/B/C/D)
-- Tokens are versioned and hashed, so a QR never contains the raw student ID
-- Print-ready PDF export of all placards
+### 🔳 QR placards
+- **4 unique placards** per student (A/B/C/D)
+- Hashed, versioned tokens. No raw student IDs in the QR
+- **Print-ready PDF** of all placards
 
-**Assessments**
-- Assessment builder with questions, four options each, and an answer key
-- Marks per question and negative marking
+### 📝 Assessments
+- Question builder with four options each
+- Answer key, marks per question, negative marking
 - Edit questions after creation
 
-**Video capture**
-- Rear-camera preview with a framing grid
-- Silent video recording with an elapsed timer
-- Question transition markers (Q1, Q2, ...) tied to video timestamps
-- Saves the MP4 and a JSON metadata file locally
+</td>
+<td width="50%" valign="top">
 
-**Video processing**
-- Frame extraction at 5, 10 or 15 FPS (default 10) as JPEG
-- Timestamped output folders, so earlier runs are never overwritten
-- QR detection on every extracted frame, including multiple QR codes per frame
-- Majority voting across repeated sightings of the same placard
-- Tied or conflicting responses are held back for manual review
-- Unknown QR payloads and failed frames are counted and reported
+### 🎥 Video capture
+- Rear camera with a framing grid
+- Silent recording with live timer
+- **Question transition markers** tied to timestamps
+- MP4 and JSON metadata saved locally
 
-**Review and grading**
-- Manual review screen with A / B / C / D / No response per student and question
-- Automated grading: correct, incorrect and unanswered counts, scores and percentages
-- Results history that persists after the app is closed
-- Class performance view with per-student breakdown and question-wise accuracy
+### 🧠 Processing and review
+- Frame extraction at **5, 10 or 15 FPS**
+- Multiple QR codes decoded per frame
+- **Majority voting** across repeated sightings
+- Ties and conflicts held for **manual review**
 
-**Export**
-- PDF report (class info, averages, student scores, question-wise breakdown, review flags)
-- JSON exports: `frames_manifest.json`, `qr_scan_report.json`, `graded_results.json`, `scan_diagnostics.json`
-- Optional upload of the JSON files to a receiver on your computer over local Wi-Fi
+### 📊 Results and export
+- Automated grading with per-student breakdown
+- Question-wise accuracy chart
+- **PDF** report and **JSON** exports
+- Results persist between sessions
+
+</td>
+</tr>
+</table>
 
 ---
 
-## How it works
+## 🔄 How it works
 
-1. Create or select a class and add the roster.
-2. Generate and print the QR placards. Give each student their four cards.
-3. Create an assessment and enter the answer key.
-4. Open **Prepare classroom scan**, choose the class and assessment, then start video capture.
-5. Pan slowly across the room. Tap **Mark transition** right after students switch placards for the next question.
-6. Stop and save the recording.
-7. Open video processing, choose the frame rate and extract frames.
-8. Scan the frames for QR codes. Review any conflicts or missing answers.
-9. Confirm the answers. The app grades them and opens the results.
-10. Export a PDF or JSON.
-
-### QR payload format
-
+```mermaid
+flowchart LR
+    A[Create class<br/>and roster] --> B[Generate and<br/>print QR placards]
+    B --> C[Build assessment<br/>and answer key]
+    C --> D[Record classroom<br/>video]
+    D --> E[Mark question<br/>transitions]
+    E --> F[Extract frames]
+    F --> G[Detect QR codes]
+    G --> H[Majority vote]
+    H --> I{Conflicts?}
+    I -- yes --> J[Manual review]
+    I -- no --> K[Grade]
+    J --> K
+    K --> L[Results, PDF, JSON]
 ```
+
+**In the classroom**
+
+1. Students sit with their four placards.
+2. Start recording and pan slowly across the room.
+3. Tap **Mark transition** right after students switch placards for the next question.
+4. Stop and save the recording.
+
+**On the phone**
+
+5. Extract frames, then scan them for QR codes.
+6. Review any conflicting or missing answers.
+7. Confirm. The app grades the class and opens the results.
+
+<details>
+<summary><b>🔐 QR payload format</b></summary>
+
+<br/>
+
+```text
 CV1|<option>|<sha256 digest>
+
 digest = sha256("CV1|<className>|<studentId>|<option>")
 ```
 
-The app recomputes the token for each enrolled student and option and matches scanned payloads against that set. Payloads that match nothing are counted as unknown.
+The app recomputes the token for every enrolled student and option, then matches scanned payloads against that set. Payloads that match nothing are counted as **unknown QR**.
+
+</details>
 
 ---
 
-## Tech stack
+## 🛠️ Tech stack
 
-**Current (mobile app)**
-
-| Area | Choice |
-| --- | --- |
-| Framework | Flutter (Dart `^3.12.2`) |
+| Area | Technology |
+| :-- | :-- |
+| Framework | Flutter, Dart `^3.12.2` |
 | QR generation | `qr_flutter` |
-| QR scanning / frame analysis | `mobile_scanner` |
+| QR scanning and frame analysis | `mobile_scanner` |
 | Camera and video | `camera`, `video_player`, `video_thumbnail` |
 | PDF | `pdf`, `printing` |
 | Hashing | `crypto` |
 | Local storage | `shared_preferences`, `path_provider` |
 
-**Planned**
+<details>
+<summary><b>🗺️ Planned architecture</b></summary>
 
-- Teacher web dashboard: Next.js + TypeScript
-- Backend API: Node.js + TypeScript
-- Database and auth: Supabase (PostgreSQL + Auth)
-- Computer vision service: Python + OpenCV
-- Object detection and tracking: YOLO, SORT/Kalman filtering, Hungarian assignment
+<br/>
+
+| Layer | Technology |
+| :-- | :-- |
+| Teacher dashboard | Next.js + TypeScript |
+| Backend API | Node.js + TypeScript |
+| Database and auth | Supabase (PostgreSQL + Auth) |
+| Computer vision service | Python + OpenCV |
+| Detection and tracking | YOLO, SORT/Kalman filter, Hungarian assignment |
+
+</details>
 
 ---
 
-## Repository layout
+## 📂 Repository layout
 
-```
+```text
 ClassroomVision/
-├── mobile/            # Flutter application
-│   ├── lib/main.dart  # App source
+├── mobile/              # Flutter application
+│   ├── lib/main.dart    # App source
 │   ├── android/
 │   ├── ios/
 │   └── pubspec.yaml
@@ -114,15 +195,15 @@ ClassroomVision/
 
 ---
 
-## Getting started
+## ⚡ Getting started
 
 ### Prerequisites
 
 - Flutter SDK with Dart `^3.12.2`
-- Xcode (for iOS) and/or Android Studio / Android SDK (for Android)
-- A physical device is strongly recommended. Camera recording and QR decoding are not meaningful on a simulator.
+- Xcode (iOS) and/or Android Studio with the Android SDK
+- A **physical device**. Camera recording and QR decoding are not meaningful on a simulator.
 
-### Run
+### Run the app
 
 ```bash
 git clone https://github.com/SaiiiKumarrr05/ClassroomVision.git
@@ -132,9 +213,12 @@ flutter devices
 flutter run
 ```
 
-### Android setup
+<details>
+<summary><b>🤖 Android setup</b></summary>
 
-In `mobile/android/app/src/main/AndroidManifest.xml`, add these above the `<application>` element:
+<br/>
+
+In `mobile/android/app/src/main/AndroidManifest.xml`, add above the `<application>` element:
 
 ```xml
 <uses-permission android:name="android.permission.CAMERA" />
@@ -142,15 +226,13 @@ In `mobile/android/app/src/main/AndroidManifest.xml`, add these above the `<appl
 <uses-permission android:name="android.permission.INTERNET" />
 ```
 
-To allow plain HTTP to a receiver on your local network during development, add this inside the opening `<application ...>` tag:
+To allow plain HTTP to a receiver on your local network (development only), add inside the opening `<application ...>` tag:
 
 ```xml
 android:usesCleartextTraffic="true"
 ```
 
-Use this for local development only.
-
-If the phone is not detected:
+**Phone not detected?**
 
 ```bash
 adb kill-server
@@ -158,75 +240,102 @@ adb start-server
 adb devices
 ```
 
-Enable USB debugging on the phone, unlock it, set USB mode to File Transfer, and accept the authorization prompt.
+Enable USB debugging, unlock the phone, set USB mode to **File Transfer**, and accept the authorization prompt.
 
-### iOS setup
+</details>
 
-Open `mobile/ios/Runner.xcworkspace` in Xcode, select your development team under **Signing & Capabilities**, and make sure `Info.plist` contains camera and microphone usage descriptions. A local-network or HTTP exception may also be needed if you use the JSON receiver.
+<details>
+<summary><b>🍎 iOS setup</b></summary>
 
----
+<br/>
 
-## Exporting JSON to your computer
+1. Open `mobile/ios/Runner.xcworkspace` in Xcode.
+2. Select your development team under **Signing & Capabilities**.
+3. Make sure `Info.plist` has camera and microphone usage descriptions.
+4. If you use the JSON receiver over HTTP, a local-network or HTTP exception may be needed.
 
-Video processing can send the generated JSON files to a small HTTP receiver running on your computer. Both devices must be on the same Wi-Fi network.
+</details>
+
+<details>
+<summary><b>💻 Exporting JSON to your computer</b></summary>
+
+<br/>
+
+Video processing can send the generated JSON files to a small HTTP receiver on your computer. Both devices must be on the same Wi-Fi network.
 
 - The app posts each file to `http://<computer-ip>:<port>/upload/<filename>`
-- Only these filenames are used: `frames_manifest.json`, `qr_scan_report.json`, `graded_results.json`, `scan_diagnostics.json`
-- The receiver should validate the JSON and save it to an `exports/` directory
+- Files: `frames_manifest.json`, `qr_scan_report.json`, `graded_results.json`, `scan_diagnostics.json`
+- The receiver should validate the JSON and save it to an `exports/` folder
 
-Enter the receiver address in the app, for example `http://192.168.1.25:8765`. The receiver script is not included in this repository yet.
+Enter the address in the app, for example `http://192.168.1.25:8765`.
 
----
+> The receiver script is not included in this repository yet.
 
-## Design
-
-The interface uses a light theme only, with a consistent design system.
-
-| Token | Value |
-| --- | --- |
-| Primary | `#3157D5` |
-| Background | `#F6F8FC` |
-| Surface | `#FFFFFF` |
-| Primary text | `#17243B` |
-| Secondary text | `#738096` |
-| Success | `#16A477` |
-| Warning | `#E9A23B` |
-| Error | `#D9534F` |
-| Border | `#E7EBF2` |
+</details>
 
 ---
 
-## Current limitations
+## 🎨 Design
+
+A clean, light-only interface inspired by Linear and Stripe.
+
+<div align="center">
+
+![Primary](https://img.shields.io/badge/Primary-%233157D5-3157D5?style=flat-square)
+![Success](https://img.shields.io/badge/Success-%2316A477-16A477?style=flat-square)
+![Warning](https://img.shields.io/badge/Warning-%23E9A23B-E9A23B?style=flat-square)
+![Error](https://img.shields.io/badge/Error-%23D9534F-D9534F?style=flat-square)
+![Text](https://img.shields.io/badge/Text-%2317243B-17243B?style=flat-square)
+![Muted](https://img.shields.io/badge/Muted-%23738096-738096?style=flat-square)
+
+</div>
+
+---
+
+## ⚠️ Current limitations
 
 Please read these before relying on the results.
 
-- QR codes are decoded from extracted frames and consolidated by majority voting. There is **no** YOLO-based student or card detection, **no** SORT/Kalman tracking, **no** Hungarian assignment, and **no** perspective correction or CLAHE preprocessing.
+- QR codes are decoded from extracted frames and consolidated by majority voting. There is **no** YOLO detection, **no** SORT/Kalman tracking, **no** Hungarian assignment, and **no** perspective correction or CLAHE preprocessing.
 - Small, blurry, covered, overlapping or distant placards may not decode.
-- Detection accuracy with a full class of 50 students has **not** been established. It needs testing in a real classroom.
-- "No response detected" means no valid placard was decoded. It is not confirmation that a student was absent.
-- Grades use the detected placard per student and question. Conflicts and missed detections should be reviewed before results are treated as final.
-- Data is stored locally on the device. There is no sync, accounts or backend yet.
+- Accuracy with a full class of **50 students has not been established**.
+- "No response detected" means no valid placard was decoded. It does **not** confirm a student was absent.
+- Review conflicts and missed detections before treating grades as final.
+- Data is stored **locally on the device**. There is no sync, accounts or backend yet.
 - Not every feature has been revalidated on both Android and iOS after the latest UI redesign.
 
 ---
 
-## Roadmap
+## 🧭 Roadmap
 
-1. Stabilize the mobile build on Android and iOS
-2. Validate the full video-to-results workflow on physical devices
-3. Improve QR detection at classroom distances (frame sampling, image quality, perspective correction)
-4. Add real student/card tracking and better association of cards to students and question timestamps
-5. Test with a realistic class of up to 50 students
-6. Node.js/TypeScript API with Supabase and authentication, syncing students, assessments, placard hashes and results
-7. Next.js teacher dashboard
+- [x] Roster management, QR placard generation and PDF export
+- [x] Assessment builder and answer key
+- [x] Video capture with question markers
+- [x] Frame extraction and QR detection
+- [x] Majority voting, manual review and automated grading
+- [x] Results history, PDF and JSON export
+- [x] Light-theme UI redesign
+- [ ] Validate the full workflow on physical Android and iOS devices
+- [ ] Improve detection at classroom distances
+- [ ] Real student and card tracking
+- [ ] Test with a realistic class of up to 50 students
+- [ ] Node.js/TypeScript API with Supabase and authentication
+- [ ] Next.js teacher dashboard
 
 ---
 
-## Author
+## 👤 Author
 
-Saikumar Potturi
+**Saikumar Potturi**
 GitHub: [@SaiiiKumarrr05](https://github.com/SaiiiKumarrr05)
 
-## License
+## 📄 License
 
 No license has been chosen yet. Until one is added, all rights are reserved.
+
+<div align="center">
+<br/>
+
+Built with Flutter 💙
+
+</div>
