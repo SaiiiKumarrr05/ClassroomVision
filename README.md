@@ -1,6 +1,6 @@
 <div align="center">
 
-# 👁️ Classroom Vision
+# Classroom Vision
 
 ### Grade a whole classroom from one video.
 
